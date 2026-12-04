@@ -5,7 +5,7 @@ These files are deliberately broken or unusual. Expected behaviour is defined in
 
 | File | Problem | Expected result | Test |
 |---|---|---|---|
-| invalid-truncated.json | JSON cut off mid-object | Reject with a parse error. DB unchanged. Non-zero exit code | AT-04 |
+| invalid-truncated.json | JSON cut off in the middle of an object | Reject with a parse error. DB unchanged. Exit code is not zero | AT-04 |
 | invalid-missing-metadata.json | No `report_metadata` entry | Reject with "report has no report_metadata" | AT-05 |
 | invalid-finding-missing-id.json | Finding with no `finding_id` | Reject the whole report with no partial rows. The error names the entry index and field | AT-06 |
 | invalid-wrong-types.json | `line_start` is a string | Reject because line_start must be an integer | AT-07 |
