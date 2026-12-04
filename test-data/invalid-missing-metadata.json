@@ -1,0 +1,10 @@
+[
+  {
+    "type": "summary",
+    "data": {
+      "total_raw_signals_detected": 5,
+      "total_findings": 0,
+      "emitted_findings_total": 0
+    }
+  }
+]

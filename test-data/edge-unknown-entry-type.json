@@ -1,0 +1,28 @@
+[
+  {
+    "type": "report_metadata",
+    "data": {
+      "scanner_name": "crypto-scan",
+      "scanner_version": "0.2.0",
+      "schema_version": "2.3.0",
+      "generated_at": "2026-11-01T10:00:00+00:00",
+      "repository": {
+        "name": "github-com-acme-test-unknown-type",
+        "url": "https://github.com/acme/test-unknown-type",
+        "branch": "main",
+        "resolved_commit_sha": "3333333333333333333333333333333333333333",
+        "scan_status": "completed",
+        "error": null
+      },
+      "repository_context": {},
+      "scanner_git_sha": null,
+      "scan_warnings": []
+    }
+  },
+  {
+    "type": "dependency_sbom",
+    "data": {
+      "note": "Entry type not in schema 2.2.0. Importer should store raw and warn, not fail."
+    }
+  }
+]

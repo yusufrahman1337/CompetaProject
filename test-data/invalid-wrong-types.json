@@ -1,0 +1,41 @@
+[
+  {
+    "type": "report_metadata",
+    "data": {
+      "scanner_name": "crypto-scan",
+      "scanner_version": "0.1.0",
+      "schema_version": "2.2.0",
+      "generated_at": "2026-11-01T10:00:00+00:00",
+      "repository": {
+        "name": "github-com-acme-test-wrong-types",
+        "url": "https://github.com/acme/test-wrong-types",
+        "branch": "main",
+        "resolved_commit_sha": "2222222222222222222222222222222222222222",
+        "scan_status": "completed",
+        "error": null
+      },
+      "repository_context": {},
+      "scanner_git_sha": null,
+      "scan_warnings": []
+    }
+  },
+  {
+    "type": "finding",
+    "data": {
+      "finding_id": "CRYPTO-TLS-001",
+      "finding_fingerprint": "bbbbbbbbbbbbbbbb",
+      "category": "tls_or_protocol_config",
+      "title": "Tls: verify=False",
+      "detected_item": "verify=False",
+      "occurrences": [
+        {
+          "file": "app/client.py",
+          "line_start": "eighteen",
+          "line_end": 18,
+          "snippet": "requests.get(url, verify=False)"
+        }
+      ],
+      "assessment": { "priority": "P1", "detection_severity": "high" }
+    }
+  }
+]

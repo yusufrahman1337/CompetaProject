@@ -1,0 +1,40 @@
+[
+  {
+    "type": "report_metadata",
+    "data": {
+      "scanner_name": "crypto-scan",
+      "scanner_version": "0.1.0",
+      "schema_version": "2.2.0",
+      "generated_at": "2026-11-01T10:00:00+00:00",
+      "repository": {
+        "name": "github-com-acme-test-missing-id",
+        "url": "https://github.com/acme/test-missing-id",
+        "branch": "main",
+        "resolved_commit_sha": "1111111111111111111111111111111111111111",
+        "scan_status": "completed",
+        "error": null
+      },
+      "repository_context": {},
+      "scanner_git_sha": null,
+      "scan_warnings": []
+    }
+  },
+  {
+    "type": "finding",
+    "data": {
+      "finding_fingerprint": "aaaaaaaaaaaaaaaa",
+      "category": "tls_or_protocol_config",
+      "title": "Tls: verify=False",
+      "detected_item": "verify=False",
+      "occurrences": [
+        {
+          "file": "app/client.py",
+          "line_start": 10,
+          "line_end": 10,
+          "snippet": "requests.get(url, verify=False)"
+        }
+      ],
+      "assessment": { "priority": "P1", "detection_severity": "high" }
+    }
+  }
+]
