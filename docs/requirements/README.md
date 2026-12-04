@@ -13,11 +13,12 @@ Who creates the information and who reads it. This is our working answer and sti
 | **Cryptologist / security reviewer** (main user) | Reads | Find the most important findings and check the evidence (file, line, code) quickly. |
 | **Engineering manager** | Reads | An overview per repository and whether things got better or worse between scans. |
 | **Data engineer / import operator** | Creates (imports) | Load reports reliably with no duplicates and know when an import failed. |
-| **Scanner** (system actor) | Creates (JSON reports) | Produces the reports. A scheduled scan can fail with no report (acme/gateway). |
 
-## 2. Use-case diagram
+The scanner itself is not an actor. It only supplies the JSON files.
 
-![Use-case diagram](use-case-diagram.png)
+## 2. Use case diagram
+
+![Use case diagram](use-case-diagram.png)
 
 To edit the diagram, open `use-case-diagram.drawio` at [app.diagrams.net](https://app.diagrams.net) (free).
 
@@ -26,7 +27,7 @@ To edit the diagram, open `use-case-diagram.drawio` at [app.diagrams.net](https:
 | ID | User story | Priority |
 |---|---|---|
 | UC-01 | As a data engineer, I want to import a scanner JSON report so that its findings are stored in PostgreSQL. | Must |
-| UC-02 | As a data engineer, I want re-importing the same file to change nothing so that we never get duplicate records. | Must |
+| UC-02 | As a data engineer, I want importing the same file again to change nothing so that we never get duplicate records. | Must |
 | UC-03 | As a data engineer, I want a newer scan of an existing repo added as a new scan so that the scan history is kept. | Should |
 | UC-04 | As a data engineer, I want broken or incomplete files rejected with a clear error so that bad data never gets in. | Must |
 | UC-05 | As a data engineer, I want failed scans (e.g. acme/gateway) recorded so that we can see a repo was not scanned properly. | Must |
@@ -46,7 +47,7 @@ Scanner assessments are provisional: show them as "reported by scanner", never a
 | ID | Requirement | Type | Priority |
 |---|---|---|---|
 | R1 | Read the supplied JSON files directly (file or folder path). | Functional | Must |
-| R2 | Handle both file shapes: report arrays (payments-api holds 2 reports in one file) and the failed-scan record (gateway). | Functional | Must |
+| R2 | Handle both file shapes: report arrays (payments-api holds 2 reports in one file) and the failed scan record (gateway). | Functional | Must |
 | R3 | Validate before saving. Reject broken files with a clear error and save nothing from that report (one transaction per report). | Functional | Must |
 | R4 | Importing the same report twice creates no duplicates. | Functional | Must |
 | R5 | A newer scan of the same repo is added as a new scan. Old scans are kept. | Functional | Must |
@@ -57,14 +58,14 @@ Scanner assessments are provisional: show them as "reported by scanner", never a
 | R10 | Identify a scan by repo + `generated_at`, not commit SHA (both payments-api scans share one commit). | Functional | Must |
 | R11 | Finding IDs (e.g. `CRYPTO-TLS-001`) are unique per scan only. Use `finding_fingerprint` to match findings across scans. | Functional | Must |
 | R12 | Primary keys, foreign keys, unique and check constraints are enforced in the database. | Functional | Must |
-| R13 | All dashboard data comes from the database. Nothing is hard-coded. | Functional | Must |
+| R13 | All dashboard data comes from the database. Nothing is hard coded. | Functional | Must |
 | R14 | Dashboard has an overview, repo list with last scan status, findings filter/search, finding detail with evidence and scan comparison. | Functional | Must |
 | R15 | Failed scans are shown clearly ("last scan failed"), not as 0 findings. | Functional | Must |
 | R16 | Where the summary total differs from the imported rows (payments-web: 12 vs 14), show both and explain why. | Functional | Should |
 | R17 | Assessments are labelled "reported by scanner" (provisional). | Functional | Must |
-| R18 | Every page has a useful empty state and error state. | Non-functional | Must |
-| R19 | Someone outside the team can set it up from the README. | Non-functional | Must |
-| R20 | Automated tests or a demo cover valid input, invalid input, repeated imports and data integrity. | Non-functional | Must |
+| R18 | Every page has a useful empty state and error state. | Nonfunctional | Must |
+| R19 | Someone outside the team can set it up from the README. | Nonfunctional | Must |
+| R20 | Automated tests or a demo cover valid input, invalid input, repeated imports and data integrity. | Nonfunctional | Must |
 
 ## 5. Acceptance tests
 
@@ -88,3 +89,47 @@ Run these once the app works and record Pass or Fail. Together they form the "te
 | AT-14 | Filter findings by priority P1 | Only P1 findings (3 for payments-web) | R14 | |
 | AT-15 | Open the dashboard with the database stopped | Friendly error message, not a crash | R18 | |
 | AT-16 | Run the importer on all files twice | Second run skips everything. Still 3 repos and 4 scans | R4 | |
+
+## 6. Sprint 1 main success scenarios
+
+Sprint 1 covers getting data in. Each use case below is also a Trello card with its tests as a "Test criteria" checklist.
+
+### UC-01 Import a valid report
+1. The data engineer runs the importer with a file or folder path.
+2. The system reads the JSON and works out which file shape it is.
+3. The system splits the file into one report per report_metadata entry.
+4. The system checks each report is valid.
+5. The system saves the repository, scan, findings, evidence, assessments, assets, flows and summary in one transaction.
+6. The system prints "created" with the number of rows saved.
+
+**Tests:** AT-01, AT-03, AT-11
+
+### UC-02 Import the same report again with no duplicates
+1. The data engineer runs the importer on a file that was already imported.
+2. The system recognises the report by its repository, generated_at time and content hash.
+3. The system makes no changes to the database.
+4. The system prints "skipped: already imported".
+
+**Alternative:** if the same report comes back with different content, the system replaces that scan's data in one go and prints "updated".
+
+**Tests:** AT-02, AT-16
+
+### UC-04 Reject a broken report
+1. The data engineer imports a file that is broken or incomplete.
+2. The system finds the problem while checking the report.
+3. The system saves nothing from that report.
+4. The system prints the file name, the reason and where the problem is.
+5. The system carries on with any other files and finishes with an error code.
+
+**Alternative:** an unknown entry type does not fail the report. The system keeps it as raw data and prints a warning.
+
+**Tests:** AT-04, AT-05, AT-06, AT-07, AT-08, AT-09
+
+### UC-05 Record a failed scan
+1. The data engineer imports acme-gateway.json.
+2. The system creates or finds the repository acme/gateway.
+3. The system saves a scan with status FAILED, its start and finish times and no commit SHA (the file says "pending").
+4. No findings are created.
+5. The dashboard can later show "last scan failed" for this repo instead of 0 findings.
+
+**Tests:** AT-10
