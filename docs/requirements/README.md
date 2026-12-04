@@ -11,8 +11,8 @@ Who creates the information and who reads it. This is our working answer and sti
 | Actor | Creates or reads | What they want |
 |---|---|---|
 | **Cryptologist / security reviewer** (main user) | Reads | Find the most important findings and check the evidence (file, line, code) quickly. |
-| **Engineering manager** | Reads | An overview per repository, and whether things got better or worse between scans. |
-| **Data engineer / import operator** | Creates (imports) | Load reports reliably, with no duplicates, and know when an import failed. |
+| **Engineering manager** | Reads | An overview per repository and whether things got better or worse between scans. |
+| **Data engineer / import operator** | Creates (imports) | Load reports reliably with no duplicates and know when an import failed. |
 | **Scanner** (system actor) | Creates (JSON reports) | Produces the reports. A scheduled scan can fail with no report (acme/gateway). |
 
 ## 2. Use-case diagram
@@ -36,7 +36,7 @@ To edit the diagram, open `use-case-diagram.drawio` at [app.diagrams.net](https:
 | UC-09 | As a cryptologist, I want to search and filter findings (repo, scan, priority, category, PQC relevance) so that I can focus on what matters. | Must |
 | UC-10 | As a cryptologist, I want to open a finding and see its evidence and linked asset and flow so that I can check it. | Must |
 | UC-11 | As a cryptologist, I want to explore crypto assets and flows so that I understand how findings relate. | Should |
-| UC-12 | As a data engineer, I want to see whether summary totals match the imported data, and when each repo was last imported, so that I can trust the numbers. | Should |
+| UC-12 | As a data engineer, I want to see whether summary totals match the imported data and when each repo was last imported so that I can trust the numbers. | Should |
 
 **Must** = needed for the demo. **Should** = expected by the judges, so do these once the Musts work.
 Scanner assessments are provisional: show them as "reported by scanner", never as a final verdict.
@@ -58,7 +58,7 @@ Scanner assessments are provisional: show them as "reported by scanner", never a
 | R11 | Finding IDs (e.g. `CRYPTO-TLS-001`) are unique per scan only. Use `finding_fingerprint` to match findings across scans. | Functional | Must |
 | R12 | Primary keys, foreign keys, unique and check constraints are enforced in the database. | Functional | Must |
 | R13 | All dashboard data comes from the database. Nothing is hard-coded. | Functional | Must |
-| R14 | Dashboard has an overview, repo list with last scan status, findings filter/search, finding detail with evidence, and scan comparison. | Functional | Must |
+| R14 | Dashboard has an overview, repo list with last scan status, findings filter/search, finding detail with evidence and scan comparison. | Functional | Must |
 | R15 | Failed scans are shown clearly ("last scan failed"), not as 0 findings. | Functional | Must |
 | R16 | Where the summary total differs from the imported rows (payments-web: 12 vs 14), show both and explain why. | Functional | Should |
 | R17 | Assessments are labelled "reported by scanner" (provisional). | Functional | Must |
@@ -73,18 +73,18 @@ Run these once the app works and record Pass or Fail. Together they form the "te
 | ID | Test | Expected result | Req. | Pass? |
 |---|---|---|---|---|
 | AT-01 | Import payments-web into an empty database | 1 repo, 1 scan, 14 findings, 4 assets, 1 flow | R1, R8 | |
-| AT-02 | Import payments-web again | No row counts change; reported as "skipped" | R4 | |
+| AT-02 | Import payments-web again | No row counts change. Reported as "skipped" | R4 | |
 | AT-03 | Import payments-api | 1 repo with 2 scans (1 Sep and 25 Oct 2026) | R2, R5, R10 | |
-| AT-04 | Import `invalid-truncated.json` | Rejected with a parse error; database unchanged | R3 | |
+| AT-04 | Import `invalid-truncated.json` | Rejected with a parse error. Database unchanged | R3 | |
 | AT-05 | Import `invalid-missing-metadata.json` | Rejected: no report_metadata | R3 | |
-| AT-06 | Import `invalid-finding-missing-id.json` | Whole report rejected; no partial rows | R3 | |
+| AT-06 | Import `invalid-finding-missing-id.json` | Whole report rejected with no partial rows | R3 | |
 | AT-07 | Import `invalid-wrong-types.json` | Rejected: line_start must be a number | R3 | |
-| AT-08 | Import `edge-empty-array.json` | "No reports found"; no crash | R3, R6 | |
-| AT-09 | Import `edge-unknown-entry-type.json` | Imported; unknown entry kept; warning printed | R6 | |
+| AT-08 | Import `edge-empty-array.json` | "No reports found" and no crash | R3, R6 | |
+| AT-09 | Import `edge-unknown-entry-type.json` | Imported. Unknown entry kept and a warning printed | R6 | |
 | AT-10 | Import acme-gateway.json | Repo shows "last scan failed, 25 Oct 2026", 0 findings | R2, R15 | |
 | AT-11 | Insert a finding for a scan that does not exist | Database rejects it (foreign key) | R12 | |
 | AT-12 | Open the overview after importing payments-web | Shows 14 findings and explains the summary's 12 | R16 | |
-| AT-13 | Compare the two payments-api scans | Shows differences, or "No differences" | R14 | |
+| AT-13 | Compare the two payments-api scans | Shows the differences or "No differences" | R14 | |
 | AT-14 | Filter findings by priority P1 | Only P1 findings (3 for payments-web) | R14 | |
 | AT-15 | Open the dashboard with the database stopped | Friendly error message, not a crash | R18 | |
-| AT-16 | Run the importer on all files twice | Second run skips everything; 3 repos, 4 scans | R4 | |
+| AT-16 | Run the importer on all files twice | Second run skips everything. Still 3 repos and 4 scans | R4 | |
