@@ -1,0 +1,34 @@
+<?php require('template/header.phtml'); ?>
+
+<p><a href="repository.php?id=<?php echo e($view->repo['id']); ?>">Back to <?php echo e($view->repo['name']); ?></a></p>
+<p>Comparing <strong><?php echo show_date($view->olderDate, true); ?></strong> with <strong><?php echo show_date($view->newerDate, true); ?></strong>.
+    Findings are matched by fingerprint because finding IDs repeat in every report.</p>
+
+<?php if ($view->diff === null) : ?>
+    <div class="alert alert-info">You picked the same scan twice.</div>
+<?php else :
+    $d = $view->diff;
+    $groups = array('new' => 'New', 'resolved' => 'Resolved (gone in the newer scan)', 'changed' => 'Assessment changed', 'unchanged' => 'Unchanged'); ?>
+
+    <?php if (!$d['new'] && !$d['resolved'] && !$d['changed']) : ?>
+        <div class="alert alert-success"><strong>No differences.</strong> Both scans have the same <?php echo count($d['unchanged']); ?> findings with the same assessments.</div>
+    <?php endif; ?>
+
+    <?php foreach ($groups as $key => $title) :
+        if (!$d[$key]) {
+            continue;
+        } ?>
+        <h3 class="h6 mt-3"><?php echo $title; ?> (<?php echo count($d[$key]); ?>)</h3>
+        <table class="table table-sm">
+            <?php foreach ($d[$key] as $row) : ?>
+                <tr>
+                    <td><a href="finding.php?id=<?php echo e($row['id']); ?>"><?php echo e($row['title']); ?></a> <span class="small text-muted"><?php echo e($row['finding_id']); ?></span></td>
+                    <td><?php echo value_badge($row['priority']); ?></td>
+                    <td class="small"><?php echo e(implode(', ', $row['changes'] ?? array())); ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php endforeach; ?>
+<?php endif; ?>
+
+<?php require('template/footer.phtml') ?>

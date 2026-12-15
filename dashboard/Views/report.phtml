@@ -1,0 +1,51 @@
+<?php require('template/header.phtml');
+$r = $view->report; ?>
+
+<p><a href="repository.php?id=<?php echo e($r['repository_id']); ?>">Back to <?php echo e($r['repository']); ?></a></p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr><th>Generated</th><td><?php echo show_date($r['generated_at'], true); ?></td></tr>
+            <tr><th>Commit</th><td><?php echo commit_text($r['commit_sha']); ?></td></tr>
+            <tr><th>Scanner</th><td><?php echo e($r['scanner_name'] . ' ' . $r['scanner_version']); ?></td></tr>
+            <tr><th>Crypto agility score</th><td><?php echo e($r['agility_score'] . ' (' . label($r['agility_rating']) . ')'); ?></td></tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <table class="table table-sm">
+            <tr><th>Scanner total findings</th><td class="num"><?php echo e($r['summary_total_findings']); ?></td></tr>
+            <tr><th>Imported findings</th><td class="num"><?php echo $r['imported_findings']; ?></td></tr>
+            <tr><th>Affected files</th><td class="num"><?php echo e($r['summary_affected_files']); ?></td></tr>
+        </table>
+        <a class="btn btn-primary btn-sm" href="findings.php?report=<?php echo e($r['id']); ?>">See the findings</a>
+    </div>
+</div>
+
+<?php echo provisional_note(); ?>
+
+<h2 class="h5">Crypto assets and flows</h2>
+<table class="table table-sm mb-4">
+    <thead><tr><th>Type</th><th>Name</th><th>Priority</th><th>Agility risk</th></tr></thead>
+    <tbody>
+    <?php foreach ($view->assetsAndFlows as $a) : ?>
+        <tr>
+            <td><?php echo $a['kind']; ?></td>
+            <td><?php echo e($a['title']); ?> <span class="small text-muted"><?php echo e($a['code']); ?></span></td>
+            <td><?php echo value_badge($a['priority']); ?></td>
+            <td><?php echo value_badge($a['crypto_agility_risk']); ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+<h2 class="h5">Report sections</h2>
+<p class="small text-muted">These parts of the report are nested JSON, shown one level at a time.</p>
+<?php foreach ($view->sections as $s) : ?>
+    <details class="card mb-2">
+        <summary class="card-header"><?php echo e(label($s['type'])); ?></summary>
+        <div class="card-body"><?php echo render_json($s['json']); ?></div>
+    </details>
+<?php endforeach; ?>
+
+<?php require('template/footer.phtml') ?>
