@@ -1,0 +1,79 @@
+<?php require('template/header.phtml') ?>
+
+<?php if ($view->totals['repositories'] == 0) : ?>
+    <div class="alert alert-info">
+        No data has been imported yet. <a href="import.php">Go to the import page</a> or run <code>php import.php</code>.
+    </div>
+<?php else : ?>
+
+<?php echo provisional_note(); ?>
+<p class="small text-muted">Findings, assets and flows are counted from the latest scan of each repository.</p>
+
+<div class="row g-3 mb-4">
+    <?php foreach (array(
+        'Repositories' => $view->totals['repositories'],
+        'Scans' => $view->totals['scans'] . ($view->totals['failed_scans'] > 0 ? ' (' . $view->totals['failed_scans'] . ' failed)' : ''),
+        'Findings' => $view->totals['findings'],
+        'P1 findings' => $view->totals['p1_findings'],
+        'Crypto assets' => $view->totals['assets'],
+        'Crypto flows' => $view->totals['flows'],
+    ) as $name => $value) : ?>
+        <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-tile">
+                <div class="stat-value"><?php echo e($value); ?></div>
+                <div class="stat-label"><?php echo e($name); ?></div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<div class="row g-4 mb-4">
+    <?php foreach ($view->charts as $filter => [$title, $rows]) : ?>
+        <div class="col-lg-6">
+            <h2 class="h5">Findings by <?php echo e($title); ?></h2>
+            <?php echo chart('Findings by ' . $title, $rows, $filter); ?>
+        </div>
+    <?php endforeach; ?>
+</div>
+
+<h2 class="h5">Repositories</h2>
+<table class="table table-sm mb-4">
+    <thead><tr><th>Repository</th><th>Last scan</th><th class="num">Findings</th><th class="num">P1</th></tr></thead>
+    <tbody>
+    <?php foreach ($view->repositories as $r) : ?>
+        <tr>
+            <td><a href="repository.php?id=<?php echo e($r['id']); ?>"><?php echo e($r['name']); ?></a></td>
+            <td><?php echo scan_status($r['last_scan_status'], $r['last_scan_at']); ?></td>
+            <td class="num"><?php echo $r['latest_report_id'] ? $r['finding_count'] : 'No report'; ?></td>
+            <td class="num"><?php echo $r['latest_report_id'] ? $r['p1_count'] : ''; ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+<h2 class="h5">Do the scanner's totals match what was imported?</h2>
+<p class="small text-muted">The scanner's summary only counts primary findings, but the file also has contextual findings. We show both.</p>
+<table class="table table-sm">
+    <thead><tr><th>Repository</th><th>Report</th><th class="num">Scanner total</th><th class="num">Imported</th><th>Why</th></tr></thead>
+    <tbody>
+    <?php foreach ($view->summaryCheck as $c) : ?>
+        <tr class="<?php echo $c['scanner_total'] == $c['imported'] ? '' : 'table-warning'; ?>">
+            <td><?php echo e($c['repository']); ?></td>
+            <td><a href="report.php?id=<?php echo e($c['report_id']); ?>"><?php echo show_date($c['generated_at']); ?></a></td>
+            <td class="num"><?php echo e($c['scanner_total'] ?? 'Not reported'); ?></td>
+            <td class="num"><?php echo $c['imported']; ?></td>
+            <td class="small">
+                <?php if ($c['scanner_total'] == $c['imported']) : ?>
+                    They match.
+                <?php else : ?>
+                    <?php echo $c['primary_count']; ?> primary + <?php echo $c['contextual_count']; ?> contextual findings were imported.
+                <?php endif; ?>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+<?php endif; ?>
+
+<?php require('template/footer.phtml') ?>

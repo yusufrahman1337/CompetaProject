@@ -1,0 +1,61 @@
+<?php require('template/header.phtml');
+$r = $view->repo; ?>
+
+<p><a href="repositories.php">All repositories</a></p>
+<p class="small">URL: <?php echo e($r['url']); ?> · Branch: <code><?php echo e($r['branch']); ?></code> · Last imported: <?php echo show_date($r['imported_at'], true); ?></p>
+
+<?php if ($r['last_scan_status'] === 'FAILED') : ?>
+    <div class="alert alert-danger">
+        The last scan failed on <?php echo show_date($r['last_scan_at'], true); ?>, so there is no report for it.
+        <?php echo $r['latest_report_id'] ? 'The numbers shown come from the last report that worked.' : 'This repository has never been scanned successfully, so having no findings does not mean it is clean.'; ?>
+    </div>
+<?php endif; ?>
+
+<h2 class="h5">Scan history</h2>
+<table class="table table-sm mb-4">
+    <thead><tr><th>#</th><th>When</th><th>Status</th><th>Commit</th><th class="num">Scanner total</th><th class="num">Imported findings</th><th></th></tr></thead>
+    <tbody>
+    <?php foreach ($view->scans as $s) : ?>
+        <tr>
+            <td><?php echo $s['ordinal']; ?></td>
+            <td><?php echo show_date($s['generated_at'] ?? $s['started_at'] ?? $s['finished_at'], true); ?></td>
+            <td><?php echo badge($s['status']); ?></td>
+            <td><?php echo commit_text($s['commit_sha']); ?></td>
+            <td class="num"><?php echo $s['report_id'] ? e($s['summary_total_findings']) : ''; ?></td>
+            <td class="num"><?php echo $s['report_id'] ? $s['imported_findings'] : 'No report'; ?></td>
+            <td><?php if ($s['report_id']) : ?>
+                    <a href="report.php?id=<?php echo e($s['report_id']); ?>">Report</a> ·
+                    <a href="findings.php?report=<?php echo e($s['report_id']); ?>">Findings</a>
+                <?php endif; ?></td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+
+<h2 class="h5">Compare two scans</h2>
+<?php if (count($view->reports) < 2) : ?>
+    <p class="text-muted">You need two successful scans to compare. This repository has <?php echo count($view->reports); ?>.</p>
+<?php else : ?>
+    <form method="get" action="compare.php" class="d-flex gap-2 align-items-end">
+        <input type="hidden" name="repo" value="<?php echo e($r['id']); ?>">
+        <div>
+            <label class="form-label small" for="older">Older scan</label>
+            <select class="form-select form-select-sm" id="older" name="older">
+                <?php foreach (array_reverse($view->reports) as $rep) : ?>
+                    <option value="<?php echo e($rep['id']); ?>"><?php echo show_date($rep['generated_at'], true); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div>
+            <label class="form-label small" for="newer">Newer scan</label>
+            <select class="form-select form-select-sm" id="newer" name="newer">
+                <?php foreach ($view->reports as $rep) : ?>
+                    <option value="<?php echo e($rep['id']); ?>"><?php echo show_date($rep['generated_at'], true); ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button class="btn btn-primary btn-sm">Compare</button>
+    </form>
+<?php endif; ?>
+
+<?php require('template/footer.phtml') ?>

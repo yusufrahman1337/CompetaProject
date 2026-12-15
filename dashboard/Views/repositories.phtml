@@ -1,0 +1,27 @@
+<?php require('template/header.phtml') ?>
+
+<?php if (count($view->repositories) === 0) : ?>
+    <div class="alert alert-info">No repositories yet. <a href="import.php">Import the scanner files</a> first.</div>
+<?php else : ?>
+    <table class="table table-hover">
+        <thead>
+        <tr><th>Repository</th><th>Branch</th><th>Last scan</th><th>Latest report</th><th class="num">Scans</th><th class="num">Findings</th><th class="num">P1</th><th>Imported</th></tr>
+        </thead>
+        <tbody>
+        <?php foreach ($view->repositories as $r) : ?>
+            <tr class="<?php echo $r['last_scan_status'] === 'FAILED' ? 'table-danger' : ''; ?>">
+                <td><a href="repository.php?id=<?php echo e($r['id']); ?>"><?php echo e($r['name']); ?></a></td>
+                <td><code><?php echo e($r['branch']); ?></code></td>
+                <td><?php echo scan_status($r['last_scan_status'], $r['last_scan_at']); ?></td>
+                <td><?php echo $r['latest_report_id'] ? '<a href="report.php?id=' . e($r['latest_report_id']) . '">' . show_date($r['last_report_at']) . '</a>' : 'None yet'; ?></td>
+                <td class="num"><?php echo $r['scan_count']; ?></td>
+                <td class="num"><?php echo $r['latest_report_id'] ? $r['finding_count'] : 'No data'; ?></td>
+                <td class="num"><?php echo $r['latest_report_id'] ? $r['p1_count'] : ''; ?></td>
+                <td class="small"><?php echo show_date($r['imported_at'], true); ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+
+<?php require('template/footer.phtml') ?>
