@@ -1,0 +1,52 @@
+<?php require('template/header.phtml');
+$f = $view->finding; ?>
+
+<p><code><?php echo e($f['finding_id']); ?></code> in
+    <a href="repository.php?id=<?php echo e($f['repository_id']); ?>"><?php echo e($f['repository']); ?></a>,
+    <a href="report.php?id=<?php echo e($f['report_id']); ?>">report of <?php echo show_date($f['generated_at']); ?></a></p>
+
+<?php echo provisional_note(); ?>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <table class="table table-sm">
+            <tr><th>Priority</th><td><?php echo value_badge($f['priority']); ?></td></tr>
+            <tr><th>Detection severity</th><td><?php echo value_badge($f['detection_severity']); ?></td></tr>
+            <tr><th>Crypto agility risk</th><td><?php echo value_badge($f['crypto_agility_risk']); ?></td></tr>
+            <tr><th>PQC relevance</th><td><?php echo value_badge($f['pqc_relevance']); ?></td></tr>
+            <tr><th>Review status</th><td><?php echo e(label($f['review_status'])); ?></td></tr>
+            <tr><th>Category</th><td><?php echo e(label($f['category'])); ?></td></tr>
+            <tr><th>Visibility</th><td><?php echo e(label($f['visibility'])); ?></td></tr>
+        </table>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h6">Why it was flagged</h2>
+        <p><?php echo e($f['assessment_reason'] ?? 'Not reported'); ?></p>
+        <h2 class="h6">Recommended action</h2>
+        <p><?php echo e($f['recommended_action'] ?? 'Not reported'); ?></p>
+        <h2 class="h6">Linked asset and flows</h2>
+        <ul>
+            <?php foreach ($view->links as $link) : ?>
+                <li><?php echo e($link['kind'] . ': ' . $link['title']); ?> <?php echo value_badge($link['priority']); ?></li>
+            <?php endforeach; ?>
+            <?php if (!$view->links) : ?><li class="text-muted">None</li><?php endif; ?>
+        </ul>
+    </div>
+</div>
+
+<h2 class="h5">Evidence</h2>
+<?php foreach ($view->evidence as $ev) : ?>
+    <div class="card mb-2">
+        <div class="card-body py-2">
+            <div class="small mb-1">
+                <code><?php echo e($ev['file_path'] . ':' . $ev['line_start']); ?></code>
+                · confidence <?php echo value_badge($ev['confidence']); ?>
+                · rule <code><?php echo e($ev['rule_matched']); ?></code>
+            </div>
+            <pre class="snippet mb-0"><?php echo e($ev['snippet']); ?></pre>
+        </div>
+    </div>
+<?php endforeach; ?>
+<?php if (!$view->evidence) : ?><p class="text-muted">No file locations were reported.</p><?php endif; ?>
+
+<?php require('template/footer.phtml') ?>

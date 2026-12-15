@@ -1,0 +1,12 @@
+<?php require('template/header.phtml'); ?>
+
+<div class="alert alert-warning">
+    <h2 class="h5"><?php echo e($view->errorTitle); ?></h2>
+    <p><?php echo e($view->errorText); ?></p>
+    <a class="btn btn-sm btn-outline-dark" href="dashboard.php">Back to the overview</a>
+</div>
+<?php if (!empty($view->errorDetail)) : ?>
+    <details class="small text-muted"><summary>Technical detail</summary><pre><?php echo e($view->errorDetail); ?></pre></details>
+<?php endif; ?>
+
+<?php require('template/footer.phtml') ?>
