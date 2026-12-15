@@ -1,0 +1,19 @@
+.navbar .nav-link.active { text-decoration: underline; }
+
+.provisional {
+    background: #fff8e1;
+    border-left: 4px solid #f0ad4e;
+    padding: 0.5rem 0.75rem;
+}
+
+.chart-box { position: relative; height: 180px; }
+
+/* nested report sections */
+.nested-dl { display: grid; grid-template-columns: 12rem 1fr; gap: 0.25rem 1rem; margin: 0; }
+.nested-dl dt { color: #444; overflow-wrap: anywhere; }
+.nested-dl dd { margin: 0; overflow-wrap: anywhere; }
+.nested-dl .nested-dl { grid-template-columns: 8rem 1fr; border-left: 2px solid #dee2e6; padding-left: 0.75rem; }
+.nested-list { padding-left: 1.1rem; margin: 0; }
+
+.findings-table .col-finding { min-width: 15rem; }
+.findings-table .col-location { max-width: 16rem; overflow-wrap: anywhere; }
